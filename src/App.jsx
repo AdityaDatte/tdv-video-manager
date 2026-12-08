@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import './App.css'
 import Videos from './Videos'
-
+import MonthlyTargets from './MonthlyTargets'
+import ClientPerformance from './ClientPerformance'
+import AnalyticsReports from './AnalyticsReports'
+import Backup from './Backup'
 
 function App() {
   const [session, setSession] = useState(null)
@@ -13,6 +16,12 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [activePage, setActivePage] = useState('Dashboard')
+  const [dashboardStats, setDashboardStats] = useState({
+  total: 0,
+  posted: 0,
+  editing: 0,
+  approvalPending: 0,
+})
 
   const [clients, setClients] = useState([])
   const [loadingClients, setLoadingClients] = useState(false)
@@ -50,6 +59,34 @@ function App() {
   useEffect(() => {
     if (session && activePage === 'Clients') {
       fetchClients()
+    }
+  }, [session, activePage])
+
+
+
+  async function fetchDashboardStats() {
+    const { data, error } = await supabase
+      .from('videos')
+      .select('posting_status, editing_status, approval_status')
+
+    if (error) {
+      console.error('Dashboard stats error:', error.message)
+      return
+    }
+
+    const records = data || []
+
+    setDashboardStats({
+      total: records.length,
+      posted: records.filter(v => v.posting_status === 'Posted').length,
+      editing: records.filter(v => v.editing_status === 'In Progress').length,
+      approvalPending: records.filter(v => v.approval_status === 'Pending').length,
+    })
+  }
+
+  useEffect(() => {
+    if (session) {
+      fetchDashboardStats()
     }
   }, [session, activePage])
 
@@ -275,7 +312,12 @@ function App() {
 
         <div className="sidebar-bottom">
           <div className="side-label">SYSTEM</div>
-          <div className="nav-item"><span>⚙</span> Settings</div>
+          <button
+  className="nav-item"
+  onClick={() => setActivePage('Settings')}
+>
+  <span>⚙</span> Settings
+</button>
 
           <div className="profile">
             <div className="avatar">T</div>
@@ -314,23 +356,26 @@ function App() {
                 Manage Clients →
               </button>
             </section>
+            <MonthlyTargets user={session.user} />
+            <ClientPerformance />
 
             <section className="stats-grid">
-              {[
-                ['Total Videos', '0', '▣'],
-                ['Completed', '0', '✓'],
-                ['In Progress', '0', '◷'],
-                ['Pending', '0', '⌛'],
-              ].map(item => (
-                <div className="stat-card" key={item[0]}>
-                  <div className="stat-top">
-                    <span>{item[0]}</span>
-                    <span className="stat-icon">{item[2]}</span>
-                  </div>
-                  <h2>{item[1]}</h2>
-                  <p>All time records</p>
-                </div>
-              ))}
+              
+{[
+  ['Total Videos', dashboardStats.total, '▣'],
+  ['Posted', dashboardStats.posted, '✓'],
+  ['Editing In Progress', dashboardStats.editing, '◷'],
+  ['Approval Pending', dashboardStats.approvalPending, '⌛'],
+].map(item => (
+  <div className="stat-card" key={item[0]}>
+    <div className="stat-top">
+      <span>{item[0]}</span>
+      <span className="stat-icon">{item[2]}</span>
+    </div>
+    <h2>{item[1]}</h2>
+    <p>All time records</p>
+  </div>
+))}
             </section>
 
             <section className="panel recent-panel">
@@ -350,6 +395,7 @@ function App() {
               </div>
             </section>
           </>
+          
         )}
 
         {activePage === 'Clients' && (
@@ -444,13 +490,26 @@ function App() {
   <Videos user={session.user} />
 )}
 
+{activePage === 'Monthly Records' && (
+  <MonthlyTargets user={session.user} />
+)}
+{activePage === 'Analytics & Reports' && (
+  <AnalyticsReports />
+)}
+{activePage === 'Settings' && (
+  <Backup user={session.user} />
+)}
 {activePage !== 'Dashboard' &&
  activePage !== 'Clients' &&
- activePage !== 'All Videos' && (
+ activePage !== 'All Videos' &&
+ activePage !== 'Monthly Records' &&
+ activePage !== 'Analytics & Reports' && 
+ activePage !== 'Settings' &&(
   <section className="panel empty-table">
     <h4>{activePage} is coming soon</h4>
     <p>We will build this section in the upcoming steps.</p>
   </section>
+  
 )}
 
 

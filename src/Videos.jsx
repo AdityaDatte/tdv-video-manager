@@ -20,6 +20,7 @@ function Videos({ user }) {
   const [clients, setClients] = useState([])
   const [form, setForm] = useState(initialForm)
   const [showForm, setShowForm] = useState(false)
+  const [editingVideoId, setEditingVideoId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -72,6 +73,7 @@ function Videos({ user }) {
 
   function openForm() {
     setForm(initialForm)
+    setEditingVideoId(null)
     setError('')
     setShowForm(true)
   }
@@ -117,6 +119,88 @@ function Videos({ user }) {
     setSaving(false)
   }
 
+  async function editVideo(video) {
+    setForm({
+      client_id: video.client_id || '',
+      video_title: video.video_title || '',
+      description: video.description || '',
+      shoot_date: video.shoot_date || '',
+      shoot_status: video.shoot_status || 'Pending',
+      editing_status: video.editing_status || 'Pending',
+      approval_status: video.approval_status || 'Pending',
+      posting_status: video.posting_status || 'Pending',
+      video_link: video.video_link || '',
+      notes: video.notes || '',
+    })
+
+    setEditingVideoId(video.id)
+    setError('')
+    setShowForm(true)
+  }
+
+  async function updateVideo(event) {
+    event.preventDefault()
+    setError('')
+
+    if (!form.client_id || !form.video_title.trim()) {
+      setError('Please select a client and enter video title.')
+      return
+    }
+
+    setSaving(true)
+
+    const videoData = {
+      client_id: form.client_id,
+      video_title: form.video_title.trim(),
+      description: form.description.trim() || null,
+      shoot_date: form.shoot_date || null,
+      shoot_status: form.shoot_status,
+      editing_status: form.editing_status,
+      approval_status: form.approval_status,
+      posting_status: form.posting_status,
+      video_link: form.video_link.trim() || null,
+      notes: form.notes.trim() || null,
+    }
+
+    const { error } = await supabase
+      .from('videos')
+      .update(videoData)
+      .eq('id', editingVideoId)
+      .eq('user_id', user.id)
+
+    if (error) {
+      setError(error.message)
+    } else {
+      setShowForm(false)
+      setEditingVideoId(null)
+      setForm(initialForm)
+      await loadData()
+    }
+
+    setSaving(false)
+  }
+
+  async function deleteVideo(video) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${video.video_title}"?`
+    )
+
+    if (!confirmed) return
+
+    const { error } = await supabase
+      .from('videos')
+      .delete()
+      .eq('id', video.id)
+      .eq('user_id', user.id)
+
+    if (error) {
+      setError(error.message)
+      return
+    }
+
+    await loadData()
+  }
+
   const filteredVideos = videos.filter(video => {
     const matchesSearch =
       video.video_title.toLowerCase().includes(search.toLowerCase()) ||
@@ -131,6 +215,59 @@ function Videos({ user }) {
 
     return matchesSearch && matchesClient && matchesMonth
   })
+
+function exportVideos() {
+  const headers = [
+    'Client Name',
+    'Video Title',
+    'Description',
+    'Shoot Date',
+    'Shoot Status',
+    'Editing Status',
+    'Approval Status',
+    'Posting Status',
+    'Video Link',
+    'Notes'
+  ]
+
+  const rows = filteredVideos.map(video => [
+    video.clients?.client_name || 'Unknown Client',
+    video.video_title,
+    video.description,
+    video.shoot_date,
+    video.shoot_status,
+    video.editing_status,
+    video.approval_status,
+    video.posting_status,
+    video.video_link,
+    video.notes
+  ])
+
+  const escapeCSV = value =>
+    `"${String(value ?? '').replaceAll('"', '""')}"`
+
+  const csvContent = [
+    headers.map(escapeCSV).join(','),
+    ...rows.map(row => row.map(escapeCSV).join(','))
+  ].join('\n')
+
+  const blob = new Blob(
+    ['\uFEFF' + csvContent],
+    { type: 'text/csv;charset=utf-8;' }
+  )
+
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+
+  link.href = url
+  link.download = 'TDV-All-Video-Records.csv'
+
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+
+  URL.revokeObjectURL(url)
+}
 
   function statusClass(status) {
     return status.toLowerCase().replaceAll(' ', '-')
@@ -176,6 +313,22 @@ function Videos({ user }) {
             <h3>All Video Records ({filteredVideos.length})</h3>
             <p>Search and manage your video records</p>
           </div>
+
+<div className="panel-heading">
+  <div>
+    <h3>All Video Records ({filteredVideos.length})</h3>
+    <p>Search and manage your video records</p>
+  </div>
+
+  <button
+    className="secondary-btn"
+    onClick={exportVideos}
+    disabled={filteredVideos.length === 0}
+  >
+    ↓ Export Records
+  </button>
+</div>
+
         </div>
 
         <div className="video-filters">
@@ -277,6 +430,25 @@ function Videos({ user }) {
                 {video.notes && (
                   <p className="video-notes">Notes: {video.notes}</p>
                 )}
+
+  <div className="video-card-actions">
+    <button
+      type="button"
+      className="secondary-btn"
+      onClick={() => editVideo(video)}
+    >
+      Edit Video
+    </button>
+
+    <button
+      type="button"
+      className="delete-btn"
+      onClick={() => deleteVideo(video)}
+    >
+      Delete
+    </button>
+  </div>
+
               </article>
             ))}
           </div>
@@ -285,11 +457,14 @@ function Videos({ user }) {
 
       {showForm && (
         <div className="modal-overlay">
-          <form className="video-modal" onSubmit={saveVideo}>
+          <form
+  className="video-modal"
+  onSubmit={editingVideoId ? updateVideo : saveVideo}
+>
             <div className="modal-heading">
               <div>
                 <span className="eyebrow">NEW VIDEO RECORD</span>
-                <h2>Add New Video</h2>
+                <h2>{editingVideoId ? 'Edit Video' : 'Add New Video'}</h2>
               </div>
               <button
                 type="button"
@@ -411,7 +586,7 @@ function Videos({ user }) {
                 className="primary-btn"
                 disabled={saving || clients.length === 0}
               >
-                {saving ? 'Saving...' : 'Save Video'}
+{saving ? 'Saving...' : editingVideoId ? 'Update Video' : 'Save Video'}
               </button>
             </div>
           </form>
