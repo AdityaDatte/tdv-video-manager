@@ -1278,3 +1278,254 @@ footer b {
     flex: 1;
   }
 }
+
+/* =====================================
+   TDV MONTHLY TARGETS - PREMIUM UI
+===================================== */
+
+.monthly-targets-panel {
+  width: 100%;
+  margin: 24px 0;
+  padding: 26px;
+  background: #15181e;
+  border: 1px solid #292d37;
+  border-radius: 14px;
+}
+
+.monthly-targets-panel .panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.monthly-targets-panel .panel-heading h3 {
+  margin: 9px 0 7px;
+  font-size: 19px;
+  color: #f4f5f7;
+}
+
+.monthly-targets-panel .panel-heading p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9299a7;
+}
+
+.monthly-targets-panel input[type="month"] {
+  min-height: 42px;
+  padding: 0 12px;
+  background: #101217;
+  color: #f4f5f7;
+  border: 1px solid #343844;
+  border-radius: 8px;
+  outline: none;
+  color-scheme: dark;
+}
+
+/* Summary Cards */
+
+.monthly-target-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.monthly-target-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 19px;
+  min-width: 0;
+  background: #101319;
+  border: 1px solid #292d37;
+  border-radius: 10px;
+}
+
+.monthly-target-summary span {
+  color: #9299a7;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.monthly-target-summary strong {
+  color: #c5a5ff;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+/* Client Target List */
+
+.monthly-target-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.monthly-target-card {
+  padding: 21px;
+  background: #101319;
+  border: 1px solid #292d37;
+  border-radius: 11px;
+  transition: border-color 0.2s ease;
+}
+
+.monthly-target-card:hover {
+  border-color: #51416c;
+}
+
+.monthly-target-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-bottom: 20px;
+}
+
+.monthly-target-card-heading h4 {
+  color: #f4f5f7;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.monthly-target-card-heading > div:first-child > span {
+  color: #9299a7;
+  font-size: 12px;
+}
+
+/* Target Input */
+
+.target-input-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.target-input-group label {
+  color: #aeb4c1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.target-input-group input {
+  width: 85px;
+  height: 38px;
+  padding: 0 10px;
+  background: #171b23;
+  color: #f4f5f7;
+  border: 1px solid #343844;
+  border-radius: 7px;
+  outline: none;
+}
+
+.target-input-group input:focus {
+  border-color: #a17bea;
+}
+
+.target-input-group .secondary-btn {
+  margin: 0;
+  min-height: 38px;
+  padding: 0 16px;
+}
+
+/* Progress Bar */
+
+.target-progress-track {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  background: #292d37;
+  border-radius: 20px;
+}
+
+.target-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8c65db, #c5a5ff);
+  border-radius: 20px;
+  transition: width 0.35s ease;
+}
+
+.target-progress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: #9299a7;
+  font-size: 11px;
+}
+
+.target-progress-footer span:first-child {
+  color: #c5a5ff;
+  font-weight: 700;
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+  .monthly-targets-panel {
+    padding: 19px;
+  }
+
+  .monthly-target-summary {
+    gap: 10px;
+  }
+
+  .monthly-target-summary > div {
+    padding: 14px;
+  }
+
+  .monthly-target-card-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 520px) {
+  .monthly-targets-panel {
+    padding: 15px;
+  }
+
+  .monthly-targets-panel .panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .monthly-targets-panel input[type="month"] {
+    width: 100%;
+  }
+
+  .monthly-target-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .monthly-target-summary > div {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .monthly-target-summary strong {
+    font-size: 22px;
+  }
+
+  .monthly-target-card {
+    padding: 16px;
+  }
+
+  .target-input-group {
+    width: 100%;
+  }
+
+  .target-input-group label {
+    width: 100%;
+  }
+
+  .target-progress-footer {
+    font-size: 10px;
+  }
+}
