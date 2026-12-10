@@ -1529,3 +1529,206 @@ footer b {
     font-size: 10px;
   }
 }
+
+/* =====================================
+   CLIENT PERFORMANCE - PREMIUM UI
+===================================== */
+
+.client-performance-panel {
+  width: 100%;
+  margin: 24px 0;
+  padding: 24px;
+}
+
+.client-performance-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.client-performance-card {
+  min-width: 0;
+  padding: 19px;
+  background: #101319;
+  border: 1px solid #292d37;
+  border-radius: 11px;
+  transition: 0.2s ease;
+}
+
+.client-performance-card:hover {
+  border-color: #574271;
+  transform: translateY(-2px);
+}
+
+.performance-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.performance-card-top h4 {
+  color: #f4f5f7;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.performance-card-top span {
+  color: #9299a7;
+  font-size: 12px;
+}
+
+.performance-card-top > strong {
+  color: #c5a5ff;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.client-performance-card .target-progress-track {
+  width: 100%;
+  height: 8px;
+  margin-bottom: 17px;
+  background: #292d37;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.performance-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #292d37;
+}
+
+.performance-card-stats span {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #9299a7;
+  font-size: 11px;
+}
+
+.performance-card-stats strong {
+  color: #f4f5f7;
+  font-size: 14px;
+}
+
+/* =====================================
+   ANALYTICS REPORT TABLE
+===================================== */
+
+.analytics-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.analytics-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin: 22px 0;
+}
+
+.analytics-report-panel {
+  width: 100%;
+  margin: 22px 0;
+  padding: 24px;
+  min-width: 0;
+}
+
+.analytics-report-panel .panel-heading {
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.analytics-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #292d37;
+  border-radius: 9px;
+}
+
+.analytics-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.analytics-table th {
+  padding: 15px 17px;
+  background: #1c2029;
+  color: #b99bfa;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid #343844;
+}
+
+.analytics-table td {
+  padding: 15px 17px;
+  color: #d7d9e0;
+  font-size: 12px;
+  white-space: nowrap;
+  border-bottom: 1px solid #292d37;
+}
+
+.analytics-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.analytics-table tbody tr:hover {
+  background: #1b1e27;
+}
+
+.analytics-table td:first-child {
+  color: #f4f5f7;
+  font-weight: 600;
+}
+
+/* Tablet */
+
+@media (max-width: 1000px) {
+  .analytics-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .client-performance-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+  .client-performance-panel,
+  .analytics-report-panel {
+    padding: 16px;
+  }
+
+  .client-performance-list {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .client-performance-card {
+    padding: 15px;
+  }
+
+  .performance-card-stats {
+    gap: 5px;
+  }
+
+  .performance-card-stats span {
+    font-size: 10px;
+  }
+
+  .analytics-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
