@@ -9,6 +9,8 @@ import AnalyticsReports from './AnalyticsReports'
 import Backup from './Backup'
 
 function App() {
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
+  const [showOnlineBanner, setShowOnlineBanner] = useState(false)
   const [session, setSession] = useState(null)
   const [checking, setChecking] = useState(true)
   const [email, setEmail] = useState('')
@@ -16,6 +18,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [activePage, setActivePage] = useState('Dashboard')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [dashboardStats, setDashboardStats] = useState({
   total: 0,
   posted: 0,
@@ -34,6 +37,33 @@ function App() {
   const [clientError, setClientError] = useState('')
   const [search, setSearch] = useState('')
   const [editingClient, setEditingClient] = useState(null)
+
+
+  
+useEffect(() => {
+  const handleOnline = () => {
+    setIsOnline(true)
+    setShowOnlineBanner(true)
+
+    setTimeout(() => {
+      setShowOnlineBanner(false)
+    }, 3000)
+  }
+
+  const handleOffline = () => {
+    setIsOnline(false)
+    setShowOnlineBanner(false)
+  }
+
+  window.addEventListener('online', handleOnline)
+  window.addEventListener('offline', handleOffline)
+
+  return () => {
+    window.removeEventListener('online', handleOnline)
+    window.removeEventListener('offline', handleOffline)
+  }
+}, [])
+
 
   useEffect(() => {
     let mounted = true
@@ -281,7 +311,20 @@ function App() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      
+{!isOnline && (
+  <div className="offline-banner">
+    You're offline. Please check your internet connection.
+  </div>
+)}
+
+{isOnline && showOnlineBanner && (
+  <div className="online-banner">
+    You're back online! Internet connection restored.
+  </div>
+)}
+
+      <aside className={`sidebar ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <div className="brand">
           <div className="brand-logo">TDV</div>
           <div>
@@ -297,7 +340,10 @@ function App() {
             <button
               key={item}
               className={`nav-item ${activePage === item ? 'active' : ''}`}
-              onClick={() => setActivePage(item)}
+              onClick={() => {
+  setActivePage(item)
+  setMobileMenuOpen(false)
+}}
             >
               <span>
                 {item === 'Dashboard' ? '▦' :
@@ -314,7 +360,10 @@ function App() {
           <div className="side-label">SYSTEM</div>
           <button
   className="nav-item"
-  onClick={() => setActivePage('Settings')}
+  onClick={() => {
+  setActivePage('Settings')
+  setMobileMenuOpen(false)
+}}
 >
   <span>⚙</span> Settings
 </button>
@@ -329,7 +378,24 @@ function App() {
         </div>
       </aside>
 
+      {mobileMenuOpen && (
+  <div
+    className="mobile-menu-overlay"
+    onClick={() => setMobileMenuOpen(false)}
+  />
+)}
+
       <main className="main">
+
+<button
+  className="mobile-menu-toggle"
+  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+  aria-label="Toggle navigation menu"
+  aria-expanded={mobileMenuOpen}
+>
+  {mobileMenuOpen ? '✕' : '☰'}
+</button>
+
         <header className="topbar">
           <div>
             <div className="breadcrumb">Workspace / {activePage}</div>
